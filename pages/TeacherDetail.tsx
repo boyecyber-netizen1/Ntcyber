@@ -4,7 +4,7 @@ import { api } from '../services/api';
 import { AuthContext } from '../App';
 import { RATING_CRITERIA_LABELS, RatingCriteria, Teacher, UserRole, GradeLevel, StreamType } from '../types';
 import { StarRating } from '../components/StarRating';
-import { User, FileText, Briefcase, GraduationCap, CheckCircle, Edit, Save, X, Power, Upload, BookOpen, Layers } from 'lucide-react';
+import { User, FileText, Briefcase, GraduationCap, CheckCircle, Edit, Save, X, Power, Upload, BookOpen, Layers, MessageSquare, Quote, Shield } from 'lucide-react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
 
 export const TeacherDetail: React.FC = () => {
@@ -96,7 +96,7 @@ export const TeacherDetail: React.FC = () => {
   const isStudent = authState.role === UserRole.STUDENT;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-6xl mx-auto space-y-8 pb-12">
       {/* Profile Header */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
          <div className="relative h-32 bg-gradient-to-r from-blue-600 to-indigo-700">
@@ -196,6 +196,7 @@ export const TeacherDetail: React.FC = () => {
                                     <div className="flex flex-wrap gap-2">
                                         {Object.values(GradeLevel).map(grade => (
                                             <button
+                                                type="button"
                                                 key={grade}
                                                 onClick={() => setEditForm({ ...editForm, grades: toggleArrayItem(editForm.grades, grade) })}
                                                 className={`px-3 py-1 text-sm rounded-full border transition-colors ${
@@ -216,6 +217,7 @@ export const TeacherDetail: React.FC = () => {
                                     <div className="flex flex-wrap gap-2">
                                         {Object.values(StreamType).map(stream => (
                                             <button
+                                                type="button"
                                                 key={stream}
                                                 onClick={() => setEditForm({ ...editForm, streams: toggleArrayItem(editForm.streams, stream) })}
                                                 className={`px-3 py-1 text-sm rounded-full border transition-colors ${
@@ -245,6 +247,7 @@ export const TeacherDetail: React.FC = () => {
                                <div className="flex items-center gap-2">
                                     <span className="text-sm font-medium text-slate-700">Profile Status:</span>
                                     <button 
+                                        type="button"
                                         onClick={toggleStatus}
                                         className={`text-xs px-3 py-1 rounded-full font-bold flex items-center gap-1 transition-colors ${
                                             editForm.isActive 
@@ -295,86 +298,116 @@ export const TeacherDetail: React.FC = () => {
                     </div>
                )}
             </div>
-            
-            {/* Analytics Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8 pt-8 border-t border-slate-100">
-                <div>
-                    <h3 className="text-lg font-bold text-slate-900 mb-4">Performance Overview</h3>
-                    <div className="h-[300px] w-full border border-slate-100 rounded-xl p-2">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <RadarChart cx="50%" cy="50%" outerRadius="75%" data={analytics.chartData}>
-                                <PolarGrid />
-                                <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11 }} />
-                                <PolarRadiusAxis angle={30} domain={[0, 5]} />
-                                <Radar name={teacher.name} dataKey="Teacher" stroke="#2563eb" fill="#3b82f6" fillOpacity={0.6} />
-                                <Tooltip />
-                            </RadarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-                <div>
-                     <h3 className="text-lg font-bold text-slate-900 mb-4">Student Feedback (Anonymized)</h3>
-                     <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2">
-                         {analytics.recentComments.length > 0 ? (
-                             analytics.recentComments.map((c: any, i: number) => (
-                                 <div key={i} className="bg-slate-50 p-4 rounded-lg border border-slate-100">
-                                     <p className="text-slate-700 italic">"{c.text}"</p>
-                                     <p className="text-xs text-slate-400 mt-2 text-right">{c.date}</p>
-                                 </div>
-                             ))
-                         ) : (
-                             <p className="text-slate-400">No written comments available yet.</p>
-                         )}
-                     </div>
-                </div>
-            </div>
          </div>
       </div>
 
-      {/* Rating Section - Visible to Students Only */}
-      {isStudent && (
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">Rate This Teacher</h2>
-              <p className="text-slate-500 mb-6">Your feedback is anonymous and helps improve education quality.</p>
-              
-              {ratingSubmitted ? (
-                  <div className="p-6 bg-green-50 border border-green-200 rounded-xl text-center text-green-800">
-                      <CheckCircle className="w-12 h-12 mx-auto mb-2 text-green-600" />
-                      <p className="font-bold text-lg">Thank you! Your rating has been submitted.</p>
-                  </div>
-              ) : (
-                  <div className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
-                          {Object.entries(RATING_CRITERIA_LABELS).map(([key, label]) => (
-                              <div key={key} className="flex items-center justify-between border-b border-slate-50 pb-2">
-                                  <span className="text-slate-700 font-medium">{label}</span>
-                                  <StarRating value={ratingValues[key] || 0} onChange={(v) => setRatingValues(prev => ({...prev, [key]: v}))} />
-                              </div>
-                          ))}
-                      </div>
-                      
-                      <div>
-                          <label className="block text-sm font-medium text-slate-700 mb-2">Additional Comments (Optional)</label>
-                          <textarea 
-                             className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                             rows={3}
-                             placeholder="Share constructive feedback..."
-                             value={comment}
-                             onChange={(e) => setComment(e.target.value)}
-                          />
-                      </div>
+      {/* Analytics Section */}
+      <div className="mt-8 pt-8 border-t border-slate-100">
+          <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+              <Radar className="w-5 h-5 text-blue-600" /> Performance Analytics
+          </h3>
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <div className="h-[400px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                      <RadarChart cx="50%" cy="50%" outerRadius="70%" data={analytics.chartData}>
+                          <PolarGrid />
+                          <PolarAngleAxis dataKey="subject" tick={{ fontSize: 12, fontWeight: 500 }} />
+                          <PolarRadiusAxis angle={30} domain={[0, 5]} />
+                          <Radar name={teacher.name} dataKey="Teacher" stroke="#2563eb" fill="#3b82f6" fillOpacity={0.5} />
+                          <Tooltip contentStyle={{ borderRadius: '0.5rem', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                      </RadarChart>
+                  </ResponsiveContainer>
+              </div>
+          </div>
+      </div>
 
-                      <button 
-                        onClick={handleRatingSubmit}
-                        disabled={isSubmittingRating}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-colors disabled:opacity-70"
-                      >
-                          {isSubmittingRating ? 'Submitting...' : 'Submit Anonymous Rating'}
-                      </button>
+      {/* Feedback Section */}
+      <div className="mt-8 pt-8 border-t border-slate-100">
+          <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-indigo-600" /> Anonymous Feedback
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+              {analytics.recentComments && analytics.recentComments.length > 0 ? (
+                  analytics.recentComments.map((c: any, i: number) => (
+                      <div key={i} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                          <div className="flex items-start gap-4">
+                              <div className="p-3 bg-slate-100 rounded-full text-slate-400 shrink-0">
+                                   <User className="w-5 h-5" />
+                              </div>
+                              <div className="flex-1">
+                                  <div className="flex items-center justify-between mb-2">
+                                      <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Anonymous Student</span>
+                                      <span className="text-xs text-slate-400 font-medium flex items-center gap-1">
+                                          {c.date}
+                                      </span>
+                                  </div>
+                                  <div className="relative">
+                                      <Quote className="absolute -top-1 -left-2 w-3 h-3 text-indigo-200 transform -scale-x-100" />
+                                      <p className="text-slate-700 leading-relaxed text-sm pl-2">
+                                          {c.text}
+                                      </p>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                  ))
+              ) : (
+                  <div className="col-span-full p-12 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                      <MessageSquare className="w-8 h-8 text-slate-300 mx-auto mb-3" />
+                      <p className="text-slate-500 font-medium">No feedback comments available yet.</p>
+                      <p className="text-slate-400 text-sm">Be the first to leave a review!</p>
                   </div>
               )}
           </div>
-      )}
+
+          {isStudent && (
+              <div className="bg-gradient-to-br from-slate-50 to-white rounded-2xl shadow-sm border border-slate-200 p-8">
+                  <h2 className="text-2xl font-bold text-slate-900 mb-2">Leave Your Feedback</h2>
+                  <p className="text-slate-500 mb-8 flex items-center gap-2">
+                      <Shield className="w-4 h-4 text-green-500" />
+                      Rate your experience and leave a constructive comment. Your identity is protected.
+                  </p>
+                  
+                  {ratingSubmitted ? (
+                      <div className="p-6 bg-green-50 border border-green-200 rounded-xl text-center text-green-800 animate-in fade-in zoom-in">
+                          <CheckCircle className="w-12 h-12 mx-auto mb-2 text-green-600" />
+                          <p className="font-bold text-lg">Thank you! Your rating has been submitted.</p>
+                      </div>
+                  ) : (
+                      <div className="space-y-6">
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-4">
+                              {Object.entries(RATING_CRITERIA_LABELS).map(([key, label]) => (
+                                  <div key={key} className="flex items-center justify-between border-b border-slate-50 pb-2">
+                                      <span className="text-slate-700 font-medium text-sm">{label}</span>
+                                      <StarRating value={ratingValues[key] || 0} onChange={(v) => setRatingValues(prev => ({...prev, [key]: v}))} size="sm" />
+                                  </div>
+                              ))}
+                          </div>
+                          
+                          <div className="pt-4">
+                              <label className="block text-sm font-bold text-slate-700 mb-2">Additional Comments</label>
+                              <textarea 
+                                 className="w-full p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none resize-none"
+                                 rows={4}
+                                 placeholder="Share constructive feedback regarding teaching style, clarity, or classroom management..."
+                                 value={comment}
+                                 onChange={(e) => setComment(e.target.value)}
+                              />
+                          </div>
+
+                          <button 
+                            onClick={handleRatingSubmit}
+                            disabled={isSubmittingRating}
+                            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition-colors disabled:opacity-70 shadow-lg shadow-blue-500/20"
+                          >
+                              {isSubmittingRating ? 'Submitting...' : 'Submit Anonymous Review'}
+                          </button>
+                      </div>
+                  )}
+              </div>
+          )}
+      </div>
     </div>
   );
 };

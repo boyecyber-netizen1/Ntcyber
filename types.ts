@@ -4,6 +4,8 @@ export enum UserRole {
   STUDENT = 'student',
   ADMIN = 'admin',
   DIRECTOR = 'director',
+  TEACHER = 'teacher',
+  PARENT = 'parent',
   GUEST = 'guest'
 }
 
@@ -26,6 +28,7 @@ export interface School {
   region: string;
   logoUrl?: string;
   subscriptionActive: boolean;
+  plan: 'free' | 'premium';
 }
 
 export interface Teacher {
@@ -47,10 +50,13 @@ export interface Teacher {
 
 export interface Student {
   id: string; // Encrypted ID from backend
+  name?: string; // Optional for display
   schoolId: string;
-  phoneNumber: string; // Used for OTP
+  phoneNumber?: string; // Used for OTP
+  email?: string; // Alternative for OTP
   grade: GradeLevel;
   stream?: StreamType;
+  section?: string;
 }
 
 // Student Analytics Models
@@ -105,6 +111,27 @@ export interface Rating {
   timestamp: Date;
   term: string;
   comment?: string;
+}
+
+export interface ParentMessage {
+  id: string;
+  teacherId: string;
+  parentId: string;
+  studentName?: string; // Optional context
+  message: string;
+  date: string;
+}
+
+export interface Textbook {
+  id: string;
+  schoolId: string;
+  title: string;
+  subject: string;
+  grade: GradeLevel;
+  stream?: StreamType;
+  fileUrl: string;
+  fileSize: string; // e.g. "12 MB"
+  uploadDate: string;
 }
 
 export interface AuthState {

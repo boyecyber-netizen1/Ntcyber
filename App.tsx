@@ -7,11 +7,18 @@ import { AdminLogin } from './pages/AdminLogin';
 import { TeacherSelection } from './pages/student/TeacherSelection';
 import { TeacherDetail } from './pages/TeacherDetail';
 import { StudentAnalyticsDashboard } from './pages/student/StudentAnalytics';
+import { ParentDashboard } from './pages/parent/ParentDashboard';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { Subscription } from './pages/admin/Subscription';
 import { ManageTeachers } from './pages/admin/ManageTeachers';
+import { ManageStudents } from './pages/admin/ManageStudents';
 import { DirectorDashboard } from './pages/director/DirectorDashboard';
+import { TeacherDashboard } from './pages/teacher/TeacherDashboard';
 import { HallOfExcellence } from './pages/HallOfExcellence';
 import { RegisterSchool } from './pages/RegisterSchool';
+import { TextbookRepository } from './pages/resources/TextbookRepository';
+import { AboutContact } from './pages/AboutContact';
+import { RatingForm } from './pages/student/RatingForm';
 import { AuthState, UserRole, School } from './types';
 
 // --- Theme Context ---
@@ -92,34 +99,69 @@ const App: React.FC = () => {
 
   const toggleTheme = () => setIsDarkMode(prev => !prev);
 
-  // Global State
-  const [authState, setAuthState] = useState<AuthState>({
-    user: null,
-    role: UserRole.GUEST,
-    isAuthenticated: false,
-    schoolId: null
-  });
-  
-  const [school, setSchool] = useState<School | null>(null);
-
-  // Actions
-  const login = (user: any, role: UserRole) => {
-    setAuthState({
-      user,
-      role,
-      isAuthenticated: true,
-      schoolId: school?.id || null
-    });
-  };
-
-  const logout = () => {
-    setAuthState({
+  // Global State Initialization with Persistence
+  const [authState, setAuthState] = useState<AuthState>(() => {
+    if (typeof window !== 'undefined') {
+      const savedAuth = localStorage.getItem('nt_auth_state');
+      if (savedAuth) {
+        try {
+          return JSON.parse(savedAuth);
+        } catch (e) {
+          console.error("Failed to parse auth state", e);
+        }
+      }
+    }
+    return {
       user: null,
       role: UserRole.GUEST,
       isAuthenticated: false,
       schoolId: null
-    });
-    setSchool(null as any); // Optional: clear school on logout
+    };
+  });
+  
+  const [school, setSchoolState] = useState<School | null>(() => {
+    if (typeof window !== 'undefined') {
+      const savedSchool = localStorage.getItem('nt_school_context');
+      if (savedSchool) {
+        try {
+          return JSON.parse(savedSchool);
+        } catch (e) {
+          console.error("Failed to parse school context", e);
+        }
+      }
+    }
+    return null;
+  });
+
+  // Custom setter to ensure persistence
+  const setSchool = (newSchool: School) => {
+    setSchoolState(newSchool);
+    localStorage.setItem('nt_school_context', JSON.stringify(newSchool));
+  };
+
+  // Actions
+  const login = (user: any, role: UserRole) => {
+    const newAuthState = {
+      user,
+      role,
+      isAuthenticated: true,
+      schoolId: school?.id || user.schoolId || null
+    };
+    setAuthState(newAuthState);
+    localStorage.setItem('nt_auth_state', JSON.stringify(newAuthState));
+  };
+
+  const logout = () => {
+    const newAuthState = {
+      user: null,
+      role: UserRole.GUEST,
+      isAuthenticated: false,
+      schoolId: null
+    };
+    setAuthState(newAuthState);
+    setSchoolState(null);
+    localStorage.removeItem('nt_auth_state');
+    localStorage.removeItem('nt_school_context');
   };
 
   return (
@@ -131,11 +173,22 @@ const App: React.FC = () => {
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<Landing />} />
+                <Route path="/about" element={<AboutContact />} />
                 <Route path="/login-student" element={<StudentLogin />} />
                 <Route path="/login-admin" element={<AdminLogin />} />
                 <Route path="/register-school" element={<RegisterSchool />} />
                 
                 <Route path="/hall-of-excellence" element={<HallOfExcellence />} />
+
+                {/* Common Protected Routes */}
+                <Route 
+                  path="/resources/textbooks" 
+                  element={
+                    <ProtectedRoute allowedRoles={[UserRole.ADMIN, UserRole.DIRECTOR, UserRole.STUDENT, UserRole.TEACHER, UserRole.PARENT]}>
+                      <TextbookRepository />
+                    </ProtectedRoute>
+                  } 
+                />
 
                 {/* Student Routes */}
                 <Route 
@@ -150,7 +203,7 @@ const App: React.FC = () => {
                   path="/student/rate/:teacherId" 
                   element={
                     <ProtectedRoute requiredRole={UserRole.STUDENT}>
-                      <TeacherDetail />
+                      <RatingForm />
                     </ProtectedRoute>
                   } 
                 />
@@ -159,6 +212,26 @@ const App: React.FC = () => {
                   element={
                     <ProtectedRoute requiredRole={UserRole.STUDENT}>
                       <StudentAnalyticsDashboard />
+                    </ProtectedRoute>
+                  } 
+                />
+
+                {/* Parent Routes */}
+                <Route 
+                  path="/parent/dashboard" 
+                  element={
+                    <ProtectedRoute requiredRole={UserRole.PARENT}>
+                      <ParentDashboard />
+                    </ProtectedRoute>
+                  } 
+                />
+
+                {/* Teacher Routes */}
+                <Route 
+                  path="/teacher/dashboard" 
+                  element={
+                    <ProtectedRoute requiredRole={UserRole.TEACHER}>
+                      <TeacherDashboard />
                     </ProtectedRoute>
                   } 
                 />
@@ -177,6 +250,22 @@ const App: React.FC = () => {
                   element={
                     <ProtectedRoute requiredRole={UserRole.ADMIN}>
                       <ManageTeachers />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/admin/students" 
+                  element={
+                    <ProtectedRoute requiredRole={UserRole.ADMIN}>
+                      <ManageStudents />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/admin/subscription" 
+                  element={
+                    <ProtectedRoute requiredRole={UserRole.ADMIN}>
+                      <Subscription />
                     </ProtectedRoute>
                   } 
                 />

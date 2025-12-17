@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext, SchoolContext, ThemeContext } from '../App';
-import { Shield, LogOut, GraduationCap, LayoutDashboard, Award, Users, Briefcase, Sun, Moon, BarChart2, Star } from 'lucide-react';
+import { Shield, LogOut, GraduationCap, LayoutDashboard, Award, Users, Briefcase, Sun, Moon, BarChart2, Star, Book, PenTool, UserCheck, Send, Instagram, Phone } from 'lucide-react';
 import { UserRole } from '../types';
 import { AIAssistant } from './AIAssistant';
 
@@ -17,7 +17,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     navigate('/');
   };
 
-  const isPublic = location.pathname === '/' || location.pathname === '/login-student' || location.pathname === '/login-admin' || location.pathname === '/register-school';
+  const isPublic = location.pathname === '/' || location.pathname === '/login-student' || location.pathname === '/login-admin' || location.pathname === '/register-school' || location.pathname === '/about';
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -59,7 +59,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                         <LayoutDashboard className="w-4 h-4" /> <span className="hidden sm:inline">Dashboard</span>
                     </Link>
                     <Link to="/admin/teachers" className="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                        <Users className="w-4 h-4" /> <span className="hidden sm:inline">Teachers</span>
+                        <Briefcase className="w-4 h-4" /> <span className="hidden sm:inline">Teachers</span>
+                    </Link>
+                    <Link to="/admin/students" className="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                        <Users className="w-4 h-4" /> <span className="hidden sm:inline">Students</span>
                     </Link>
                    </>
                 )}
@@ -68,6 +71,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 {authState.role === UserRole.DIRECTOR && (
                    <Link to="/director/dashboard" className="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                         <Briefcase className="w-4 h-4" /> <span className="hidden sm:inline">Director Dashboard</span>
+                    </Link>
+                )}
+
+                {/* Teacher Links */}
+                {authState.role === UserRole.TEACHER && (
+                   <Link to="/teacher/dashboard" className="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                        <PenTool className="w-4 h-4" /> <span className="hidden sm:inline">Results Portal</span>
                     </Link>
                 )}
 
@@ -82,6 +92,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     </Link>
                    </>
                 )}
+
+                {/* Parent Links */}
+                {authState.role === UserRole.PARENT && (
+                   <Link to="/parent/dashboard" className="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                        <UserCheck className="w-4 h-4" /> <span className="hidden sm:inline">Parent Portal</span>
+                   </Link>
+                )}
+                
+                {/* Common Resource Link for all Authenticated Users */}
+                <Link to="/resources/textbooks" className="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                    <Book className="w-4 h-4" /> <span className="hidden sm:inline">Textbooks</span>
+                </Link>
               </>
             )}
             
@@ -124,17 +146,48 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       <AIAssistant />
 
       {/* Footer */}
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-auto transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-4 text-center text-sm text-slate-500 dark:text-slate-400">
-          <p>© 2024 NT-CYBER. Empowering Education through Quality Analytics.</p>
-          <div className="mt-2 flex justify-center gap-4">
-            <a href="#" className="hover:text-blue-600 dark:hover:text-blue-400">Privacy Policy</a>
-            <a href="#" className="hover:text-blue-600 dark:hover:text-blue-400">Terms of Service</a>
-            <span className="text-slate-300 dark:text-slate-700">|</span>
-            <span className="flex items-center gap-1"><GraduationCap className="w-4 h-4" /> Education First</span>
+      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-10 mt-auto transition-colors duration-200">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+              {/* Brand & Copyright */}
+              <div className="text-center md:text-left">
+                  <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+                      <Shield className="w-6 h-6 text-blue-600 dark:text-blue-500" />
+                      <span className="font-bold text-lg text-slate-900 dark:text-white">NT-CYBER</span>
+                  </div>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Empowering Education through Quality Analytics.</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-600">© 2024 NT-CYBER.</p>
+              </div>
+
+              {/* Links */}
+              <div className="flex flex-col items-center md:items-start gap-2">
+                  <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-2">Quick Links</h4>
+                  <Link to="/about" className="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">About & Contact</Link>
+                  <a href="#" className="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Privacy Policy</a>
+                  <a href="#" className="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Terms of Service</a>
+                  {!authState.isAuthenticated && <Link to="/login-admin" className="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Admin Login</Link>}
+              </div>
+
+              {/* Contact Icons */}
+              <div className="flex flex-col items-center md:items-end">
+                  <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-4">Connect With Us</h4>
+                  <div className="flex gap-4">
+                      <a href="https://t.me/ffqew" target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-blue-500 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors" title="Telegram: @ffqew">
+                          <Send className="w-5 h-5" />
+                      </a>
+                      <a href="https://instagram.com/ntcyber_" target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-pink-600 hover:bg-pink-100 dark:hover:bg-pink-900/50 transition-colors" title="Instagram: @ntcyber_">
+                          <Instagram className="w-5 h-5" />
+                      </a>
+                      <a href="tel:0906703247" className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-green-600 hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors" title="Call: 0906703247">
+                          <Phone className="w-5 h-5" />
+                      </a>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-3 font-mono">0906 70 32 47</p>
+              </div>
           </div>
-          <div className="mt-4">
-            <Link to="/login-admin" className="text-xs text-slate-400 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-300">Staff Access</Link>
+          
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-6 text-center">
+             <span className="flex items-center justify-center gap-1 text-xs text-slate-400"><GraduationCap className="w-3 h-3" /> Education First</span>
           </div>
         </div>
       </footer>

@@ -54,8 +54,12 @@ export const AdminLogin: React.FC = () => {
         }
 
         login(result.user, result.user.role as UserRole);
+        
+        // Route based on role
         if (result.user.role === UserRole.DIRECTOR) {
             navigate('/director/dashboard');
+        } else if (result.user.role === UserRole.TEACHER) {
+            navigate('/teacher/dashboard');
         } else {
             navigate('/admin/dashboard');
         }
@@ -82,7 +86,7 @@ export const AdminLogin: React.FC = () => {
             School Staff Portal
           </h2>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            {school ? `Secure access for ${school.name}` : 'Access for Directors & Administrators'}
+            {school ? `Secure access for ${school.name}` : 'Access for Admin, Directors & Teachers'}
           </p>
         </div>
 

@@ -37,7 +37,8 @@ export const StarRating: React.FC<StarRatingProps> = ({
             className={`transition-transform ${!readOnly && 'hover:scale-110 focus:outline-none'}`}
           >
             <Star 
-              className={`${starSize} ${isFilled ? 'fill-yellow-400 text-yellow-400' : 'text-slate-300'}`} 
+              className={`${starSize} ${isFilled ? 'text-yellow-400' : 'text-slate-300'}`} 
+              fill={isFilled ? "currentColor" : "none"}
             />
           </button>
         );

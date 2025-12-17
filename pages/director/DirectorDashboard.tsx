@@ -2,17 +2,69 @@ import React, { useContext, useEffect, useState } from 'react';
 import { SchoolContext, AuthContext } from '../../App';
 import { api } from '../../services/api';
 import { Users, TrendingUp, DollarSign, ShieldCheck, Download, Award } from 'lucide-react';
+import { Teacher } from '../../types';
 
 export const DirectorDashboard: React.FC = () => {
   const { school } = useContext(SchoolContext);
   const { authState } = useContext(AuthContext);
   const [stats, setStats] = useState<any>(null);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
   
   useEffect(() => {
     if (school) {
         api.getSchoolAnalytics(school.id).then(setStats);
+        api.getTeachers(school.id).then(setTeachers);
     }
   }, [school]);
+
+  const handleExport = (reportType: string) => {
+    if (!teachers.length) {
+        alert("No data available to export.");
+        return;
+    }
+
+    let csvContent = '';
+    let filename = '';
+    const dateStr = new Date().toISOString().split('T')[0];
+
+    if (reportType === 'teachers_log' || reportType === 'all') {
+        const headers = ['Teacher Name', 'Subjects', 'Grades', 'Streams', 'Experience', 'Avg Rating', 'Ratings Count', 'Status'];
+        const rows = teachers.map(t => [
+            `"${t.name}"`,
+            `"${t.subjects.join(', ')}"`,
+            `"${t.grades.join(', ')}"`,
+            `"${t.streams.join(', ')}"`,
+            t.experienceYears,
+            t.averageRating,
+            t.totalRatings,
+            t.isActive ? 'Active' : 'Inactive'
+        ]);
+        csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        filename = `Teacher_Quality_Log_${dateStr}.csv`;
+    } else if (reportType === 'school_review') {
+         // Mock data for school review based on stats
+         const headers = ['Metric', 'Value'];
+         const rows = [
+             ['Total Teachers', teachers.length],
+             ['Active Teachers', teachers.filter(t => t.isActive).length],
+             ['Average Rating', teachers.reduce((acc, t) => acc + t.averageRating, 0) / (teachers.length || 1)],
+             ['Total Ratings', teachers.reduce((acc, t) => acc + t.totalRatings, 0)]
+         ];
+         csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+         filename = `School_Performance_Review_${dateStr}.csv`;
+    }
+
+    if (csvContent) {
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+  };
 
   if (!school) return <div>Loading...</div>;
 
@@ -33,7 +85,7 @@ export const DirectorDashboard: React.FC = () => {
               <div className="p-3 bg-blue-100 rounded-lg text-blue-600"><Users className="w-6 h-6" /></div>
               <div>
                   <p className="text-sm text-slate-500 font-medium">Active Staff</p>
-                  <p className="text-2xl font-bold text-slate-900">4 Admin, 42 Teachers</p>
+                  <p className="text-2xl font-bold text-slate-900">{teachers.length} Teachers</p>
               </div>
           </div>
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
@@ -47,7 +99,7 @@ export const DirectorDashboard: React.FC = () => {
               <div className="p-3 bg-amber-100 rounded-lg text-amber-600"><Award className="w-6 h-6" /></div>
               <div>
                   <p className="text-sm text-slate-500 font-medium">Excellence Nominees</p>
-                  <p className="text-2xl font-bold text-slate-900">5 Candidates</p>
+                  <p className="text-2xl font-bold text-slate-900">{teachers.filter(t => t.averageRating > 4.5).length} Candidates</p>
               </div>
           </div>
       </div>
@@ -85,20 +137,32 @@ export const DirectorDashboard: React.FC = () => {
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
               <div className="flex justify-between items-center mb-6">
                   <h3 className="font-bold text-slate-900">High Level Reports</h3>
-                  <button className="flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900 border border-slate-300 px-3 py-1 rounded">
+                  <button 
+                    onClick={() => handleExport('all')}
+                    className="flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900 border border-slate-300 px-3 py-1 rounded hover:bg-slate-50 transition-colors"
+                  >
                       <Download className="w-4 h-4" /> Export All
                   </button>
               </div>
               <div className="space-y-3">
-                  <button className="w-full text-left p-4 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors flex items-center justify-between group">
+                  <button 
+                    onClick={() => handleExport('school_review')}
+                    className="w-full text-left p-4 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors flex items-center justify-between group"
+                  >
                       <span className="font-medium text-slate-700">Term 1 School Performance Review</span>
                       <Download className="w-4 h-4 text-slate-300 group-hover:text-blue-500" />
                   </button>
-                  <button className="w-full text-left p-4 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors flex items-center justify-between group">
-                      <span className="font-medium text-slate-700">Teacher Attendance & Quality Log</span>
+                  <button 
+                    onClick={() => handleExport('teachers_log')}
+                    className="w-full text-left p-4 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors flex items-center justify-between group"
+                  >
+                      <span className="font-medium text-slate-700">Export Teacher Files (CSV)</span>
                       <Download className="w-4 h-4 text-slate-300 group-hover:text-blue-500" />
                   </button>
-                  <button className="w-full text-left p-4 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors flex items-center justify-between group">
+                  <button 
+                    onClick={() => handleExport('teachers_log')} // Reusing teacher log for now
+                    className="w-full text-left p-4 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors flex items-center justify-between group"
+                  >
                       <span className="font-medium text-slate-700">Student Engagement Analysis</span>
                       <Download className="w-4 h-4 text-slate-300 group-hover:text-blue-500" />
                   </button>

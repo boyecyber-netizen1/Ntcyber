@@ -17,7 +17,7 @@ export const AdminDashboard: React.FC = () => {
   
   // Director Modal State
   const [isDirectorModalOpen, setIsDirectorModalOpen] = useState(false);
-  const [directorForm, setDirectorForm] = useState({ name: '', username: '' });
+  const [directorForm, setDirectorForm] = useState({ name: '', username: '', password: '' });
   const [directorCreated, setDirectorCreated] = useState(false);
 
   useEffect(() => {
@@ -41,6 +41,7 @@ export const AdminDashboard: React.FC = () => {
         await api.createStaffUser({
             name: directorForm.name,
             username: directorForm.username,
+            password: directorForm.password || 'password123',
             role: UserRole.DIRECTOR,
             schoolId: school.id
         });
@@ -48,7 +49,7 @@ export const AdminDashboard: React.FC = () => {
         setTimeout(() => {
             setIsDirectorModalOpen(false);
             setDirectorCreated(false);
-            setDirectorForm({ name: '', username: '' });
+            setDirectorForm({ name: '', username: '', password: '' });
         }, 2000);
     }
   };
@@ -92,6 +93,9 @@ export const AdminDashboard: React.FC = () => {
 
   if (!school || !analytics) return <div className="p-8 flex items-center justify-center h-96 text-slate-400">Loading Dashboard...</div>;
 
+  const activeTeachersCount = teachers.filter(t => t.isActive).length;
+  const inactiveTeachersCount = teachers.length - activeTeachersCount;
+
   return (
     <div className="space-y-8 pb-12 transition-colors duration-200">
       {/* 1. Header & Overview */}
@@ -117,7 +121,16 @@ export const AdminDashboard: React.FC = () => {
                 <div className="p-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg"><Users className="w-5 h-5 text-blue-500 dark:text-blue-400" /></div>
             </div>
             <p className="text-3xl font-bold text-slate-900 dark:text-white">{teachers.length}</p>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Active faculty members</p>
+            <div className="flex items-center gap-2 mt-2">
+                <div className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-md font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                    {activeTeachersCount} Active
+                </div>
+                <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50 px-2 py-1 rounded-md font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                    {inactiveTeachersCount} Inactive
+                </div>
+            </div>
         </div>
         <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
             <div className="flex items-center justify-between mb-4">
@@ -197,7 +210,7 @@ export const AdminDashboard: React.FC = () => {
                          Active Premium <span className="w-2 h-2 rounded-full bg-green-500"></span>
                     </p>
                 </div>
-                <button className="text-sm text-slate-500 hover:text-purple-600 underline">Manage Billing & Invoices</button>
+                <Link to="/admin/subscription" className="text-sm text-slate-500 hover:text-purple-600 underline">Manage Billing & Invoices</Link>
             </div>
         </div>
 
@@ -313,8 +326,16 @@ export const AdminDashboard: React.FC = () => {
                               onChange={e => setDirectorForm({...directorForm, username: e.target.value})}
                           />
                       </div>
-                      <div className="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-lg">
-                          <p className="text-xs text-slate-500 dark:text-slate-400">Default password will be set to: <strong>password123</strong></p>
+                      <div>
+                          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                          <input 
+                              type="password"
+                              required
+                              className="w-full p-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none"
+                              placeholder="Set password"
+                              value={directorForm.password}
+                              onChange={e => setDirectorForm({...directorForm, password: e.target.value})}
+                          />
                       </div>
 
                       <div className="flex gap-3 pt-2">

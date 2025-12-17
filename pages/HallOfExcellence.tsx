@@ -55,7 +55,7 @@ export const HallOfExcellence: React.FC = () => {
                         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Rating</span>
                         <div className="flex items-center gap-1">
                             <span className="font-bold text-slate-900">{teacher.averageRating}</span>
-                            <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                            <Star className="w-4 h-4 text-yellow-400" fill="currentColor" />
                         </div>
                         <span className="text-xs text-slate-400">({teacher.totalRatings} reviews)</span>
                      </div>

@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 
-const apiKey = process.env.API_KEY || ''; // In a real app, strict env handling
+// Ensure we don't crash if process is undefined (browser environment)
+const apiKey = (typeof process !== 'undefined' && process.env && process.env.API_KEY) || '';
 
 export const generateTeacherInsights = async (analyticsData: any) => {
   if (!apiKey) {

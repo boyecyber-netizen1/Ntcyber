@@ -28,12 +28,20 @@ export const StudentAnalyticsDashboard: React.FC = () => {
     if (loading) return <div className="p-10 text-center text-slate-500">Loading Analytics...</div>;
     if (!data) return <div className="p-10 text-center text-slate-500">No data available.</div>;
 
+    const user = authState.user as any;
+    const sectionDisplay = user?.section ? ` - Section ${user.section}` : '';
+
     return (
         <div className="space-y-8 pb-12">
             <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-slate-900 dark:text-white">My Academic Analytics</h1>
-                    <p className="text-slate-500 dark:text-slate-400">Track your performance, attendance, and trends.</p>
+                    <p className="text-slate-500 dark:text-slate-400">
+                        {user?.name ? `${user.name} • ` : ''} 
+                        Grade {user?.grade} 
+                        {user?.stream ? ` • ${user.stream}` : ''}
+                        {sectionDisplay}
+                    </p>
                 </div>
             </div>
 

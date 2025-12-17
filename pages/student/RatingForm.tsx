@@ -3,13 +3,14 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import { RATING_CRITERIA_LABELS, RatingCriteria, Teacher } from '../../types';
 import { StarRating } from '../../components/StarRating';
-import { User, AlertCircle, CheckCircle } from 'lucide-react';
+import { User, AlertCircle, CheckCircle, MessageSquare } from 'lucide-react';
 
 export const RatingForm: React.FC = () => {
   const { teacherId } = useParams<{ teacherId: string }>();
   const navigate = useNavigate();
   const [teacher, setTeacher] = useState<Teacher | null>(null);
   const [ratings, setRatings] = useState<Record<string, number>>({});
+  const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -43,7 +44,7 @@ export const RatingForm: React.FC = () => {
     }
 
     setSubmitting(true);
-    await api.submitRating(teacherId, ratings as Record<RatingCriteria, number>);
+    await api.submitRating(teacherId, ratings as Record<RatingCriteria, number>, comment);
     setSubmitting(false);
     setSubmitted(true);
     
@@ -57,7 +58,7 @@ export const RatingForm: React.FC = () => {
 
   if (submitted) {
     return (
-      <div className="max-w-xl mx-auto mt-12 p-8 bg-green-50 border border-green-200 rounded-2xl text-center">
+      <div className="max-w-xl mx-auto mt-12 p-8 bg-green-50 border border-green-200 rounded-2xl text-center animate-in fade-in zoom-in">
         <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
         <h2 className="text-2xl font-bold text-green-800 mb-2">Thank You!</h2>
         <p className="text-green-700">
@@ -108,6 +109,20 @@ export const RatingForm: React.FC = () => {
                         </div>
                     </div>
                 ))}
+            </div>
+
+            {/* Comment Section */}
+            <div className="mt-8">
+                <label className="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4" /> Anonymous Feedback (Optional)
+                </label>
+                <textarea 
+                    className="w-full p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none resize-none bg-slate-50 text-slate-900"
+                    rows={4}
+                    placeholder="Share constructive comments on teaching style, clarity, or classroom environment..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                />
             </div>
 
             <div className="mt-8 pt-6 border-t border-slate-100">
